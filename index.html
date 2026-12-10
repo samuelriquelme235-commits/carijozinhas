@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mônica das Carijós</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,Arial;background:#b8e5a1;color:#24351f}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:rgba(255,250,231,.96);border:3px solid #fff;border-radius:22px;box-shadow:0 8px 24px #35552b55}
+#custom{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:linear-gradient(#193b2a55,#193b2a88);overflow:auto}
+#customCard{width:min(960px,100%);max-height:96%;overflow:auto;padding:18px}
+h1{margin:0;color:#39783b;font-size:clamp(26px,5vw,44px);text-align:center;text-shadow:1px 2px #d8efbd}
+.sub{text-align:center;margin:2px 0 14px;color:#667d51}
+.columns{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+.preview{min-height:300px;border-radius:18px;background:linear-gradient(#c7edff,#e6f5c8 65%,#8cc56d);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.avatar{position:relative;width:130px;height:230px;filter:drop-shadow(5px 7px 3px #52633a55)}
+.head{position:absolute;top:10px;left:35px;width:62px;height:67px;border-radius:48% 48% 45% 45%;background:#d99c70;border:2px solid #875d42}
+.hair{position:absolute;top:4px;left:30px;width:72px;height:35px;background:#49301f;border-radius:55% 55% 15% 15%;z-index:2}
+.eye{position:absolute;top:38px;width:6px;height:8px;border-radius:50%;background:#29231c;z-index:3}.e1{left:51px}.e2{left:77px}
+.smile{position:absolute;top:58px;left:56px;width:20px;height:9px;border-bottom:2px solid #7e342d;border-radius:50%;z-index:3}
+.body{position:absolute;top:78px;left:25px;width:82px;height:92px;border-radius:20px 20px 12px 12px;background:#3988c7;border:3px solid #315b48}
+.body:after{content:"";position:absolute;left:22px;top:5px;width:32px;height:35px;border:3px solid #f2dca2;border-top:0;border-radius:0 0 9px 9px}
+.arm{position:absolute;top:89px;width:19px;height:70px;border-radius:15px;background:#d99c70}.a1{left:9px;transform:rotate(13deg)}.a2{right:8px;transform:rotate(-13deg)}
+.leg{position:absolute;top:160px;width:24px;height:62px;background:#e0b17e;border-radius:10px}.l1{left:38px}.l2{left:70px}
+.boot{position:absolute;top:210px;width:31px;height:17px;background:#65432b;border-radius:8px}.b1{left:32px}.b2{left:68px}
+label{display:block;font-weight:750;margin:9px 0 5px;color:#46643a}
+input,select,button{font:inherit}input[type=text],select{width:100%;padding:10px 12px;border:2px solid #c5d8ae;border-radius:12px;background:white;color:#263a26}
+.choices{display:flex;gap:7px;flex-wrap:wrap}.chip{border:2px solid #d3dfc4;background:white;border-radius:12px;padding:8px 11px;cursor:pointer;font-weight:650}.chip.active{border-color:#4d9b49;background:#e4f5d9}
+.colors{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:31px;height:31px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #829477;cursor:pointer}.swatch.active{outline:3px solid #3e8d3f}
+#drawArea{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#shirtCanvas{background:#fff;border:2px dashed #8da67c;border-radius:10px;touch-action:none;width:160px;height:110px}
+#drawTools{display:flex;flex-direction:column;gap:7px}.primary{border:0;background:#4d9b49;color:white;font-weight:850;padding:13px 20px;border-radius:14px;cursor:pointer;box-shadow:0 4px 0 #2e6d32}.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #2e6d32}
+#start{display:block;width:100%;margin-top:14px;font-size:19px}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:none;pointer-events:none;justify-content:space-between;gap:8px;align-items:flex-start}
+.hudbox{padding:10px 13px;border-radius:16px;background:#fff8e8eF;border:2px solid white;font-weight:750;max-width:75%}
+#actions{position:absolute;bottom:15px;left:12px;right:12px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
+#stick{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:4px;pointer-events:auto}
+.ctrl{border:2px solid #ffffffcc;background:#fff9dccc;border-radius:14px;font-size:22px;font-weight:900;color:#385d32;touch-action:none}
+#stick .up{grid-column:2;grid-row:1}#stick .left{grid-column:1;grid-row:2}#stick .down{grid-column:2;grid-row:2}#stick .right{grid-column:3;grid-row:2}
+#taskBtns{display:flex;flex-direction:column;gap:8px;pointer-events:auto;align-items:end}.task{border:2px solid white;background:#fff5d9eF;border-radius:15px;padding:11px 13px;font-weight:800;color:#426b38}
+#message{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#fff8dc;border:2px solid white;border-radius:16px;padding:12px 18px;font-weight:800;display:none;text-align:center;max-width:90%}
+#music{position:absolute;right:12px;top:78px;border:2px solid white;background:#fff8e8;border-radius:14px;padding:8px 12px;font-weight:800;display:none}
+@media(max-width:650px){.columns{grid-template-columns:1fr}.preview{min-height:170px}.avatar{transform:scale(.72)}#customCard{padding:12px}.hudbox{font-size:12px}.ctrl{width:44px;height:44px}#stick{grid-template-columns:44px 44px 44px;grid-template-rows:44px 44px 44px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="custom">
+ <div id="customCard" class="panel">
+  <h1>🌻 Mônica das Carijós 🐔</h1><div class="sub">Sua fazenda, seu personagem, seu estilo!</div>
+  <div class="columns">
+   <div>
+    <div class="preview"><div class="avatar"><div class="hair"></div><div class="head"></div><i class="eye e1"></i><i class="eye e2"></i><i class="smile"></i><div class="arm a1"></div><div class="arm a2"></div><div class="body" id="previewBody"></div><div class="leg l1"></div><div class="leg l2"></div><div class="boot b1"></div><div class="boot b2"></div></div></div>
+    <label>Nome do personagem</label><input id="playerName" type="text" maxlength="16" value="Mônica">
+    <label>Personagem</label><div class="choices" id="gender"><button class="chip active" data-v="menina">👩 Menina</button><button class="chip" data-v="menino">👨 Menino</button></div>
+   </div>
+   <div>
+    <label>Catálogo de roupas</label><div class="choices" id="outfits">
+     <button class="chip active" data-v="Jardineira">👖 Jardineira</button><button class="chip" data-v="Xadrez">👕 Camisa xadrez</button><button class="chip" data-v="Fazendeiro">🤠 Fazendeiro</button><button class="chip" data-v="Vestido">🌼 Vestido</button><button class="chip" data-v="Macacão">🧑‍🌾 Macacão</button><button class="chip" data-v="Camiseta">👚 Camiseta</button>
+    </div>
+    <label>Cor da roupa</label><div class="colors" id="colors">
+     <button class="swatch active" style="background:#3988c7" data-c="#3988c7" aria-label="azul"></button><button class="swatch" style="background:#d64b42" data-c="#d64b42"></button><button class="swatch" style="background:#55a65a" data-c="#55a65a"></button><button class="swatch" style="background:#9a68c9" data-c="#9a68c9"></button><button class="swatch" style="background:#e5bd38" data-c="#e5bd38"></button><button class="swatch" style="background:#f18dba" data-c="#f18dba"></button><button class="swatch" style="background:#f2eee0" data-c="#f2eee0"></button><button class="swatch" style="background:#353b42" data-c="#353b42"></button>
+    </div>
+    <label>Desenhe na sua camisa ✏️</label><div id="drawArea"><canvas id="shirtCanvas" width="320" height="220"></canvas><div id="drawTools"><input type="color" id="penColor" value="#e34d37" aria-label="Cor do desenho"><button class="chip" id="clearDraw">🧽 Apagar</button><span style="font-size:12px;color:#64765b">Desenhe com o dedo ou mouse!</span></div></div>
+    <label>Detalhe extra</label><div class="choices" id="extras"><button class="chip active" data-v="Chapéu">🤠 Chapéu</button><button class="chip" data-v="Laço">🎀 Laço</button><button class="chip" data-v="Nenhum">Sem acessório</button></div>
+   </div>
+  </div>
+  <button class="primary" id="start">🌾 ENTRAR NA FAZENDA</button>
+ </div>
+</div>
+<div id="hud"><div class="hudbox" id="taskText">🌱 Missão: explore a fazenda!</div><div class="hudbox" id="score">⭐ 0 / 9</div></div>
+<button id="music">🎵 Música: ligada</button><div id="message"></div>
+<div id="actions"><div id="stick"><button class="ctrl up" data-dir="up">▲</button><button class="ctrl left" data-dir="left">◀</button><button class="ctrl down" data-dir="down">▼</button><button class="ctrl right" data-dir="right">▶</button></div><div id="taskBtns"><button class="task" id="doTask">🤲 Fazer missão</button><button class="task" id="backBtn">⚙️ Personagem</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const root=document.getElementById('game');let scene,camera,renderer,player,shirt,hat,world=[],chickens=[],plots=[],eggs=[],cow,keys={},move={x:0,z:0},score=0,started=false,selectedOutfit='Jardineira',selectedColor='#3988c7',selectedExtra='Chapéu',gender='menina',musicOn=true,audioCtx,drawTexture;
+const $=id=>document.getElementById(id);
+function setup(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5f2);scene.fog=new THREE.Fog(0x9bd5f2,28,75);
+ camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,150);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xe8f7ff,0x6d8c48,2));
+ const sun=new THREE.DirectionalLight(0xfff2d2,2.4);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:0x76b957,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ // farm path
+ const path=new THREE.Mesh(new THREE.PlaneGeometry(7,65),new THREE.MeshStandardMaterial({color:0xc8a675,roughness:1}));path.rotation.x=-Math.PI/2;path.position.set(0,.02,-8);scene.add(path);
+ const barn=new THREE.Group();const base=box(9,6,7,0xb84d3d);base.position.set(-12,3,-15);barn.add(base);const roof=new THREE.Mesh(new THREE.ConeGeometry(6.8,3.4,4),new THREE.MeshStandardMaterial({color:0x653b2b}));roof.position.set(-12,7.3,-15);roof.rotation.y=Math.PI/4;roof.castShadow=true;barn.add(roof);const door=box(2.2,3,.18,0x5a3427);door.position.set(-12,1.5,-11.43);barn.add(door);scene.add(barn);
+ // fence
+ for(let x=-24;x<=24;x+=3){for(let z of [-25,13]){let p=box(.22,1.15,.22,0xe8d8ad);p.position.set(x,.58,z);scene.add(p)}}
+ for(let z=-25;z<=13;z+=3){for(let x of [-24,24]){let p=box(.22,1.15,.22,0xe8d8ad);p.position.set(x,.58,z);scene.add(p)}}
+ for(let z of [-25,13]){let rail=box(50,.15,.15,0xd9c69a);rail.position.set(0,.8,z);scene.add(rail)}
+ for(let x of [-24,24]){let rail=box(.15,.15,38,0xd9c69a);rail.position.set(x,.8,-6);scene.add(rail)}
+ // trees
+ for(let i=0;i<18;i++){let x=(Math.random()*48-24),z=(Math.random()*42-26);if(Math.abs(x)<5&&z>-20)continue;tree(x,z)}
+ // hay bales
+ for(let i=0;i<5;i++){let h=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,1.2,12),new THREE.MeshStandardMaterial({color:0xd7ad4e}));h.rotation.z=Math.PI/2;h.position.set(13+i%2*2,.8,-18+Math.floor(i/2)*3);h.castShadow=true;scene.add(h)}
+ player=makePerson();player.position.set(0,0,7);scene.add(player);if(drawTexture){shirt.material.map=drawTexture;shirt.material.needsUpdate=true;}
+ for(let i=0;i<4;i++){let c=makeChicken();c.position.set(-7+i*2.4,0,-1+(i%2)*2);scene.add(c);chickens.push(c)}
+ for(let i=0;i<3;i++){let p=new THREE.Group();let soil=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.25,16),new THREE.MeshStandardMaterial({color:0x80502e}));soil.position.y=.13;p.add(soil);p.position.set(9+i*3,0,3);scene.add(p);plots.push({group:p,watered:false})}
+ for(let i=0;i<2;i++){let e=new THREE.Mesh(new THREE.SphereGeometry(.23,.2,12),new THREE.MeshStandardMaterial({color:0xfff5d8,roughness:.4}));e.scale.set(.8,1.2,1);e.position.set(-15+i*4,.3,3-i*2);e.castShadow=true;scene.add(e);eggs.push(e)}
+ cow=makeCow();cow.position.set(15,0,-7);scene.add(cow);
+ // decorative flowers
+ for(let i=0;i<45;i++){let x=Math.random()*42-21,z=Math.random()*35-20;if(Math.abs(x)<5&&z>0)continue;flower(x,z)}
+ window.addEventListener('resize',resize);resize();animate();
+}
+function mat(color,rough=0.9){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function box(w,h,d,c){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.castShadow=true;m.receiveShadow=true;return m}
+function tree(x,z){let g=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,2.5,8),mat(0x765033));tr.position.y=1.25;tr.castShadow=true;g.add(tr);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.SphereGeometry(1.35-i*.12,12,10),mat(i===1?0x3f873c:0x4d9a45));crown.position.set((Math.random()-.5)*.7,2.6+i*.55,(Math.random()-.5)*.6);crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
+function flower(x,z){let stem=box(.035,.28,.035,0x39833b);stem.position.set(x,.14,z);scene.add(stem);let f=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),mat([0xffe45b,0xf58bb3,0xffffff][Math.floor(Math.random()*3)]));f.position.set(x,.32,z);scene.add(f)}
+function makePerson(){let g=new THREE.Group();let skin=mat(0xc98b62),hairmat=mat(0x49301f),dark=mat(0x29231d);let torso=box(.95,1.15,.48,selectedColor);torso.position.y=1.55;torso.name='shirt';g.add(torso);shirt=torso;
+ let head=new THREE.Mesh(new THREE.SphereGeometry(.42,20,16),skin);head.position.y=2.45;head.scale.y=1.12;head.castShadow=true;g.add(head);
+ let hair=new THREE.Mesh(new THREE.SphereGeometry(.44,16,12),hairmat);hair.position.set(0,2.68,-.04);hair.scale.set(1.08,.65,1);g.add(hair);
+ for(let x of [-.15,.15]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),dark);eye.position.set(x,2.48,.37);g.add(eye)}
+ let nose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),skin);nose.position.set(0,2.35,.4);g.add(nose);
+ let legs=[];for(let x of [-.25,.25]){let leg=box(.25,.8,.28,0x526d83);leg.position.set(x,.55,0);g.add(leg);let boot=box(.31,.2,.43,0x65452e);boot.position.set(x,.12,.08);g.add(boot);legs.push(leg)}
+ for(let x of [-.58,.58]){let arm=box(.23,.83,.25,0xc98b62);arm.position.set(x,1.55,0);arm.rotation.z=x<0?-.12:.12;g.add(arm)}
+ let cap=new THREE.Group();let dome=new THREE.Mesh(new THREE.SphereGeometry(.42,16,10,0,Math.PI*2,0,Math.PI/2),mat(0xb47b3f));dome.position.y=2.93;cap.add(dome);let brim=box(1,.07,.5,0x9b642f);brim.position.set(0,2.9,.16);cap.add(brim);cap.name='cap';g.add(cap);hat=cap;
+ return g}
+function makeChicken(){let g=new THREE.Group(),white=mat(0xf4eee0),orange=mat(0xe49a32),red=mat(0xc83f37);let body=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),white);body.scale.set(1.15,.85,.8);body.position.y=.55;body.castShadow=true;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),white);head.position.set(.32,.95,.02);g.add(head);let beak=new THREE.Mesh(new THREE.ConeGeometry(.11,.25,5),orange);beak.rotation.z=-Math.PI/2;beak.position.set(.56,.9,.03);g.add(beak);let comb=box(.12,.22,.1,0xc83f37);comb.position.set(.3,1.2,0);g.add(comb);for(let z of [-.15,.15]){let leg=box(.07,.3,.07,0xd88b2c);leg.position.set(-.05,.18,z);g.add(leg)}return g}
+function makeCow(){let g=new THREE.Group(),w=mat(0xf1eee3),black=mat(0x39352f),pink=mat(0xd88f8c);let body=box(1.9,1.15,1.05,0xf1eee3);body.position.y=1.05;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),w);head.position.set(.95,1.35,0);g.add(head);let muzzle=box(.45,.3,.45,0xd88f8c);muzzle.position.set(1.3,1.15,0);g.add(muzzle);for(let x of [-.55,.55])for(let z of [-.34,.34]){let leg=box(.18,.8,.18,0x51453d);leg.position.set(x,.4,z);g.add(leg)}let patch=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),black);patch.position.set(-.35,1.45,.54);patch.scale.set(1,.8,.2);g.add(patch);return g}
+function applyLook(){if(!player)return;shirt.material=mat(selectedColor);hat.visible=selectedExtra==='Chapéu';let outfit=selectedOutfit;shirt.scale.set(1, outfit==='Vestido'?1.28:1,1);shirt.material.color.set(selectedColor);shirt.material.map=drawTexture||null;shirt.material.needsUpdate=true;document.querySelector('.body').style.background=selectedColor}
+function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function animate(){requestAnimationFrame(animate);if(started&&player){let v=new THREE.Vector3(move.x,0,move.z);if(v.length()>0){v.normalize().multiplyScalar(.13);player.position.add(v);player.position.x=Math.max(-21,Math.min(21,player.position.x));player.position.z=Math.max(-23,Math.min(11,player.position.z));player.rotation.y=Math.atan2(v.x,v.z)}let target=new THREE.Vector3(player.position.x,player.position.y+2.4,player.position.z+5.5);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.35,player.position.z);chickens.forEach((c,i)=>{c.position.y=.035+Math.sin(Date.now()*.004+i)*.025})}renderer.render(scene,camera)}
+function message(t){$('message').textContent=t;$('message').style.display='block';clearTimeout(message.timer);message.timer=setTimeout(()=>$('message').style.display='none',2400)}
+function startGame(){if(!window.THREE){message('Não consegui carregar os gráficos 3D. Abra o jogo no Chrome com internet ligada.');return;}if(!scene)setup();started=true;$('custom').style.display='none';$('hud').style.display='flex';$('actions').style.display='flex';$('music').style.display='block';$('taskText').textContent='🐔 Missão 1: encontre e cuide das 4 galinhas!';playMusic();message('Bem-vindo(a) à fazenda, '+($('playerName').value||'fazendeiro(a)')+'!')}
+function doMission(){if(!started)return;let p=player.position;let near=(o,d=2.8)=>o&&o.position.distanceTo(p)<d;
+ let chicken=chickens.find(c=>near(c));if(chicken){scene.remove(chicken);chickens.splice(chickens.indexOf(chicken),1);score++;message('🐔 Galinha cuidada! Muito bem!');}
+ else {let plot=plots.find(o=>!o.watered&&near(o.group,3));if(plot){plot.watered=true;let spr=new THREE.Mesh(new THREE.ConeGeometry(.45,.9,7),mat(0x3d9b45));spr.position.set(0,.7,0);plot.group.add(spr);score++;message('🌱 Plantinha regada!');}
+ else {let egg=eggs.find(e=>e.visible&&near(e,2.8));if(egg){egg.visible=false;score++;message('🥚 Ovo recolhido!');}
+ else if(near(cow,3.5)&&!cow.userData.fed){cow.userData.fed=true;score++;let hay= new THREE.Mesh(new THREE.ConeGeometry(.35,.55,7),mat(0xd8ad45));hay.position.set(1.1,.7,.5);cow.add(hay);message('🐮 A vaquinha está alimentada!');}
+ else {message('Chegue pertinho de uma galinha, horta, ovo ou vaquinha!');return;}}}
+ $('score').textContent='⭐ '+score+' / 10';let remaining=chickens.length+plots.filter(p=>!p.watered).length+eggs.filter(e=>e.visible).length+(cow.userData.fed?0:1);
+ $('taskText').textContent=remaining?'🌻 Missões restantes: '+remaining:'🏆 Todas as missões concluídas!';
+ if(!remaining)message('🏆 PARABÉNS! Você cuidou de toda a fazenda!');
+}
+function playMusic(){try{if(!musicOn)return;if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let notes=[392,440,523,440,392,330,349,392];let t=audioCtx.currentTime;notes.forEach((n,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=n;g.gain.setValueAtTime(.0001,t+i*.34);g.gain.exponentialRampToValueAtTime(.045,t+i*.34+.04);g.gain.exponentialRampToValueAtTime(.0001,t+i*.34+.29);o.connect(g);g.connect(audioCtx.destination);o.start(t+i*.34);o.stop(t+i*.34+.3)});clearInterval(playMusic.timer);playMusic.timer=setInterval(()=>{if(musicOn)playMusic()},3000)}catch(e){}}
+function bindChips(container,callback){$(container).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ $(container).
